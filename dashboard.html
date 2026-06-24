@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Pengingat Ulang Tahun</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <div class="w-64 bg-indigo-900 text-white p-6 hidden md:block flex-shrink-0">
+            <div class="flex items-center gap-3 mb-8">
+                <i class="fa-solid fa-cake-candles text-2xl text-amber-400"></i>
+                <h1 class="text-lg font-bold leading-tight">HBD Reminder</h1>
+            </div>
+            <nav class="space-y-2">
+                <a href="dashboard.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-white font-medium bg-indigo-800 text-left transition">
+                    <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                </a>
+                <a href="pegawai.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-users w-5"></i> Data Pegawai
+                </a>
+                <a href="kalender.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-calendar-days w-5"></i> Kalender
+                </a>
+                <a href="template.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-image w-5"></i> Template Foto
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <header class="bg-white shadow-sm px-6 py-4 flex justify-between items-center flex-shrink-0">
+                <h2 class="text-xl font-bold text-slate-800">Dashboard Utama</h2>
+            </header>
+
+            <main class="p-6 max-w-7xl w-full mx-auto flex-1">
+                <div class="space-y-6">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-slate-500 font-medium">Hari Ini</p>
+                                <h3 id="count-hari-ini" class="text-3xl font-bold text-rose-600 mt-1">0 Orang</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-rose-50 text-rose-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-gift"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-slate-500 font-medium">Minggu Ini</p>
+                                <h3 id="count-minggu-ini" class="text-3xl font-bold text-amber-500 mt-1">0 Orang</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-calendar-week"></i></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-slate-500 font-medium">Bulan Ini</p>
+                                <h3 id="count-bulan-ini" class="text-3xl font-bold text-emerald-500 mt-1">0 Orang</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-calendar-days"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-bell text-amber-500 animate-bounce"></i> Ulang Tahun Terdekat
+                                </h3>
+                                
+                                <div id="list-ultah-terdekat" class="space-y-3">
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
+                                <a href="kalender.html" class="text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 rounded-xl text-xs transition flex items-center justify-center gap-1"><i class="fa-solid fa-calendar-days"></i> Lihat Kalender</a>
+                                <button onclick="blastEmailSemua()" class="w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-xl text-xs transition cursor-pointer"><i class="fa-solid fa-paper-plane"></i> Blast Notifikasi</button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xs border border-slate-100">
+                            <h3 class="text-base font-bold text-slate-800 mb-4"><i class="fa-solid fa-circle-info text-indigo-500"></i> Informasi Alur Sistem Otomatis</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center text-xs font-semibold text-slate-600">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col items-center justify-center gap-2">
+                                    <i class="fa-solid fa-database text-xl text-indigo-600"></i>
+                                    <span>1. Simpan Data Pegawai</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col items-center justify-center gap-2">
+                                    <i class="fa-solid fa-clock text-xl text-amber-500"></i>
+                                    <span>2. Scheduler Cek Harian</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col items-center justify-center gap-2">
+                                    <i class="fa-solid fa-bell text-xl text-rose-500"></i>
+                                    <span>3. Jika H-7 s/d H-0 Match</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col items-center justify-center gap-2">
+                                    <i class="fa-solid fa-envelope text-xl text-emerald-500"></i>
+                                    <span>4. Kirim Notifikasi Sistem</span>
+                                </div>
+                            </div>
+                            <div class="mt-4 p-4 bg-indigo-50 rounded-xl border border-indigo-100 text-xs text-indigo-900 leading-relaxed">
+                                <strong>Sistem Otomatisasi (H-7, H-3, H-1, Hari H):</strong> Backend server akan menjalankan fungsi pengecekan otomatis setiap jam 00:00 malam untuk menyaring data hari lahir pegawai.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Mengambil basis data pegawai dari local storage
+        const dataPegawai = JSON.parse(localStorage.getItem('crud_data_pegawai')) || [];
+        const hariIni = new Date(2026, 5, 9); // Tanggal acuan sistem berjalan (9 Juni 2026)
+
+        function hitungDashboardDinamis() {
+            const listContainer = document.getElementById('list-ultah-terdekat');
+            const txtHariIni = document.getElementById('count-hari-ini');
+            const txtMingguIni = document.getElementById('count-minggu-ini');
+            const txtBulanIni = document.getElementById('count-bulan-ini');
+
+            let jmlHariIni = 0;
+            let jmlMingguIni = 0;
+            let jmlBulanIni = 0;
+            let htmlListTerdekat = '';
+
+            const tahunSekarang = hariIni.getFullYear();
+            const bulanSekarang = hariIni.getMonth();
+
+            dataPegawai.forEach(pegawai => {
+                if(!pegawai.lahir) return; 
+
+                const komponenLahir = pegawai.lahir.split('-');
+                const bulanUltah = parseInt(komponenLahir[1]);
+                const tglUltah = parseInt(komponenLahir[2]);
+                
+                // Cek apakah bulan lahir sama dengan bulan berjalan saat ini
+                if (bulanUltah - 1 === bulanSekarang) {
+                    jmlBulanIni++;
+                }
+
+                const tglUltahTahunIni = new Date(tahunSekarang, bulanUltah - 1, tglUltah);
+                const selisihWaktu = tglUltahTahunIni - hariIni;
+                const selisihHari = Math.ceil(selisihWaktu / (1000 * 60 * 60 * 24));
+
+                if (selisihHari === 0) {
+                    jmlHariIni++;
+                }
+
+                if (selisihHari >= 0 && selisihHari <= 7) {
+                    jmlMingguIni++;
+                }
+
+                // Tampilkan data ke list jika ulang tahun jatuh pada H-0 sampai H-3
+                if (selisihHari >= 0 && selisihHari <= 3) {
+                    let labelWaktu = selisihHari === 0 ? 'Hari Ini' : `H-${selisihHari}`;
+                    let bgKotak = selisihHari === 0 ? 'bg-rose-50 border-rose-100 shadow-xs' : 'bg-slate-50 border-slate-100';
+                    
+                    let badgeAksi = '';
+                    if (selisihHari === 0) {
+                        badgeAksi = `
+                            <span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-1 rounded-md animate-pulse">
+                                <i class="fa-solid fa-cake-candles"></i> Ultah!
+                            </span>`;
+                    } else {
+                        badgeAksi = `<span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-1 rounded-md font-bold">${labelWaktu}</span>`;
+                    }
+
+                    // Tampilkan ikon jenis kelamin (L / P)
+                    let ikonJk = pegawai.jk === 'L' 
+                        ? '<i class="fa-solid fa-mars text-blue-500 text-[11px]" title="Laki-laki"></i>' 
+                        : '<i class="fa-solid fa-venus text-pink-500 text-[11px]" title="Perempuan"></i>';
+
+                    htmlListTerdekat += `
+                        <div class="p-3 ${bgKotak} rounded-xl border flex items-center justify-between transition hover:bg-white">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-bold text-slate-800 text-sm">${pegawai.nama}</h4>
+                                    ${ikonJk}
+                                </div>
+                                <p class="text-[11px] text-slate-500">${tglUltah} ${getNamaBulan(bulanUltah)} • ${pegawai.jabatan || 'Staf'}</p>
+                            </div>
+                            ${badgeAksi}
+                        </div>`;
+                }
+            });
+
+            if (htmlListTerdekat === '') {
+                htmlListTerdekat = `
+                    <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <i class="fa-solid fa-calendar-xmark text-2xl text-slate-300 mb-2 block"></i>
+                        <p class="text-xs text-slate-400 font-medium">Belum ada ulang tahun terdekat (H-3 ke depan)</p>
+                    </div>`;
+            }
+
+            txtHariIni.innerText = `${jmlHariIni} Orang`;
+            txtMingguIni.innerText = `${jmlMingguIni} Orang`;
+            txtBulanIni.innerText = `${jmlBulanIni} Orang`;
+            listContainer.innerHTML = htmlListTerdekat;
+        }
+
+        function getNamaBulan(bln) {
+            const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            return namaBulan[bln - 1];
+        }
+
+        function blastEmailSemua() {
+            if(dataPegawai.length === 0) {
+                alert("Belum ada data pegawai di basis data.");
+                return;
+            }
+            alert(`Sistem berhasil memproses antrean email pengingat untuk seluruh data pegawai (${dataPegawai.length} orang) ke sistem push notification!`);
+        }
+
+        window.onload = hitungDashboardDinamis;
+    </script>
+</body>
+</html>

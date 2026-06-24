@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Ulang Tahun - Sistem Pengingat Ulang Tahun</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 relative">
+
+    <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-2">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toast-message">Ucapan berhasil disalin!</span>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        <div class="w-64 bg-indigo-900 text-white p-6 hidden md:block flex-shrink-0">
+            <div class="flex items-center gap-3 mb-8">
+                <i class="fa-solid fa-cake-candles text-2xl text-amber-400"></i>
+                <h1 class="text-lg font-bold leading-tight">HBD Reminder</h1>
+            </div>
+            <nav class="space-y-2">
+                <a href="dashboard.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                </a>
+                <a href="pegawai.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-users w-5"></i> Data Pegawai
+                </a>
+                <a href="kalender.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-white font-medium bg-indigo-800 text-left transition">
+                    <i class="fa-solid fa-calendar-days w-5"></i> Kalender
+                </a>
+                <a href="template.html" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-indigo-200 hover:bg-indigo-800 hover:text-white text-left transition">
+                    <i class="fa-solid fa-image w-5"></i> Template Foto
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <header class="bg-white shadow-sm px-6 py-4 flex justify-between items-center flex-shrink-0">
+                <h2 class="text-xl font-bold text-slate-800">Kalender Ulang Tahun</h2>
+            </header>
+
+            <main class="p-6 max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-xs border border-slate-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 id="calendar-month-year" class="text-base font-bold text-slate-800">Juni 2026</h3>
+                        <div class="flex gap-1">
+                            <button onclick="bulanSebelumnya()" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                            <button onclick="bulanBerikutnya()" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600 cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 mb-2">
+                        <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                    </div>
+
+                    <div id="calendar-days-grid" class="grid grid-cols-7 gap-2 text-xs font-semibold">
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800 mb-1"><i class="fa-solid fa-cake-candles text-indigo-500"></i> Event Ulang Tahun</h3>
+                        <p id="selected-date-text" class="text-xs text-slate-400 font-medium mb-4">Pilih tanggal di kalender untuk melihat detail</p>
+                        
+                        <div id="selected-date-events" class="space-y-3">
+                            <div class="text-center py-8 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                                Klik salah satu tanggal yang berwarna merah untuk melihat detail pegawai.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const dataPegawai = JSON.parse(localStorage.getItem('crud_data_pegawai')) || [];
+        let tanggalAktif = new Date(2026, 5, 1); 
+
+        function renderKalender() {
+            const daysGrid = document.getElementById('calendar-days-grid');
+            const monthYearText = document.getElementById('calendar-month-year');
+            
+            daysGrid.innerHTML = '';
+            
+            const tahun = tanggalAktif.getFullYear();
+            const bulan = tanggalAktif.getMonth(); 
+
+            const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            monthYearText.innerText = `${namaBulan[bulan]} ${tahun}`;
+
+            const hariPertama = new Date(tahun, bulan, 1).getDay();
+            const totalHari = new Date(tahun, bulan + 1, 0).getDate();
+
+            for (let i = 0; i < hariPertama; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = "h-14 bg-slate-50/50 rounded-xl border border-transparent";
+                daysGrid.appendChild(emptyDiv);
+            }
+
+            for (let tgl = 1; tgl <= totalHari; tgl++) {
+                const dayBox = document.createElement('div');
+                dayBox.className = "h-14 bg-slate-50 border border-slate-100 rounded-xl p-2 flex flex-col justify-between items-start cursor-pointer hover:bg-indigo-50 hover:border-indigo-200 transition relative";
+                dayBox.setAttribute("onclick", `tampilkanDetailUltah(${tgl}, ${bulan + 1})`);
+
+                const pegawaiUltah = dataPegawai.filter(p => {
+                    if (!p.lahir) return false;
+                    const tanggalMurni = new Date(p.lahir);
+                    if (isNaN(tanggalMurni.getTime())) {
+                        const komp = p.lahir.split('-');
+                        return parseInt(komp[2]) === tgl && parseInt(komp[1]) === (bulan + 1);
+                    }
+                    return tanggalMurni.getDate() === tgl && (tanggalMurni.getMonth() + 1) === (bulan + 1);
+                });
+
+                let htmlKonten = `<span class="text-slate-700">${tgl}</span>`;
+
+                if (pegawaiUltah.length > 0) {
+                    dayBox.classList.add('bg-rose-50/70', 'border-rose-100');
+                    htmlKonten += `
+                        <div class="flex items-center gap-1 w-full overflow-hidden">
+                            <span class="w-2 h-2 bg-rose-500 rounded-full animate-ping absolute top-2 right-2"></span>
+                            <span class="w-2 h-2 bg-rose-500 rounded-full absolute top-2 right-2"></span>
+                            <span class="text-[9px] font-bold text-rose-600 truncate bg-rose-100 px-1.5 py-0.5 rounded-sm max-w-full">${pegawaiUltah.length} Orang</span>
+                        </div>`;
+                }
+
+                dayBox.innerHTML = htmlKonten;
+                daysGrid.appendChild(dayBox);
+            }
+        }
+
+        function tampilkanDetailUltah(tgl, bulan) {
+            const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            document.getElementById('selected-date-text').innerText = `Daftar Ulang Tahun Tanggal ${tgl} ${namaBulan[bulan - 1]}`;
+
+            const eventContainer = document.getElementById('selected-date-events');
+            eventContainer.innerHTML = '';
+
+            const listPegawai = dataPegawai.filter(p => {
+                if (!p.lahir) return false;
+                const tanggalMurni = new Date(p.lahir);
+                if (isNaN(tanggalMurni.getTime())) {
+                    const komp = p.lahir.split('-');
+                    return parseInt(komp[2]) === tgl && parseInt(komp[1]) === bulan;
+                }
+                return tanggalMurni.getDate() === tgl && (tanggalMurni.getMonth() + 1) === bulan;
+            });
+
+            if (listPegawai.length === 0) {
+                eventContainer.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <i class="fa-solid fa-face-smile mb-1 block text-lg text-slate-300"></i> Tidak ada pegawai yang berulang tahun di tanggal ini.
+                    </div>`;
+                return;
+            }
+
+            listPegawai.forEach(p => {
+                let ikonJk = p.jk === 'L' 
+                    ? '<i class="fa-solid fa-mars text-blue-500 text-xs" title="Laki-laki"></i>' 
+                    : '<i class="fa-solid fa-venus text-pink-500 text-xs" title="Perempuan"></i>';
+
+                const item = document.createElement('div');
+                item.className = "p-3 bg-rose-50 border border-rose-100 rounded-xl flex items-center justify-between shadow-xs";
+                item.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h4 class="font-bold text-slate-800 text-sm">${p.nama}</h4>
+                            ${ikonJk}
+                        </div>
+                        <p class="text-[11px] text-slate-500">NIP. ${p.nip || '-'} • ${p.jabatan || 'Staf'}</p>
+                    </div>
+                    <button onclick="salinTeksUcapan('${p.nama}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer" title="Salin Teks Ucapan">
+                        <i class="fa-solid fa-copy"></i> Ucapan
+                    </button>
+                `;
+                eventContainer.appendChild(item);
+            });
+        }
+
+        function salinTeksUcapan(nama) {
+            // Teks ucapan sesuai dengan keinginanmu
+            const teks = `Selamat Ulang Tahun, Panjang Umur dan Sehat Selalu: ${nama} 🎂🎉`;
+            
+            navigator.clipboard.writeText(teks).then(() => {
+                tampilkanNotifikasiTop(`Berhasil menyalin ucapan untuk ${nama}!`);
+            }).catch(err => {
+                console.error('Gagal menyalin teks: ', err);
+            });
+        }
+
+        // Fungsi khusus untuk menampilkan notifikasi melayang di atas layar
+        function tampilkanNotifikasiTop(pesan) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toastMsg.innerText = pesan;
+            
+            // Tampilkan Notifikasi dengan transisi halus
+            toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
+            toast.classList.add('opacity-100');
+            
+            // Hilangkan otomatis setelah 3 detik
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
+            }, 3000);
+        }
+
+        function bulanSebelumnya() {
+            tanggalAktif.setMonth(tanggalAktif.getMonth() - 1);
+            renderKalender();
+        }
+
+        function bulanBerikutnya() {
+            tanggalAktif.setMonth(tanggalAktif.getMonth() + 1);
+            renderKalender();
+        }
+
+        window.onload = renderKalender;
+    </script>
+</body>
+</html>
